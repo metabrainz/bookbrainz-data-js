@@ -23,7 +23,8 @@ import type Bookshelf from '@metabrainz/bookshelf';
 export default function authorCredit(bookshelf: Bookshelf) {
 	const AuthorCredit = bookshelf.Model.extend({
 		editions() {
-			return this.hasMany('Edition', 'author_credit_id');
+			return this.hasMany('Edition', 'author_credit_id')
+				.query({where: {master: true}});
 		},
 		format: camelToSnake,
 		idAttribute: 'id',

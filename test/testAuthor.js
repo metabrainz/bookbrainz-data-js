@@ -347,5 +347,32 @@ describe('Author model', () => {
 				expect(creditedEditionGroups[0].bbid).to.equal(anotherBBID);
 				expect(creditedEditionGroups[0].name).to.equal('FNORD');
 			});
+		it('should not return deleted Editions in authorCredits.editions',
+			async function () {
+				const {EditionHeader, EditionRevision} = bookbrainzData;
+				const editionBBID = faker.random.uuid();
+				await new Revision({...revisionAttribs, id: revisionAttribs.id++})
+					.save(null, {method: 'insert'});
+				await new Entity({bbid: editionBBID, type: 'Edition'})
+					.save(null, {method: 'insert'});
+				await new Edition({...entityAtribs, bbid: editionBBID, revisionId: revisionAttribs.id - 1})
+					.save(null, {method: 'insert'});
+
+				/** Delete the Edition the same way bookbrainz-site does */
+				const deleteRevisionId = revisionAttribs.id++;
+				await new Revision({...revisionAttribs, id: deleteRevisionId})
+					.save(null, {method: 'insert'});
+				await new EditionRevision({bbid: editionBBID, dataId: null, id: deleteRevisionId})
+					.save(null, {method: 'insert'});
+				await new EditionHeader({bbid: editionBBID, masterRevisionId: deleteRevisionId})
+					.save();
+
+				const author = await new Author({bbid: aBBID})
+					.fetch({withRelated: 'authorCredits.editions'});
+				const editions = author.related('authorCredits').first()
+					.related('editions')
+					.toJSON();
+				expect(editions).to.be.empty;
+			});
 	});
 });
