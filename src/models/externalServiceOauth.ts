@@ -27,6 +27,7 @@ export default function externalServiceOauth(bookshelf: Bookshelf) {
 			return this.belongsTo('Editor', 'editor_id');
 		},
 		format: camelToSnake,
+		hidden: ['accessToken', 'refreshToken'],
 		idAttribute: 'id',
 		parse: snakeToCamel,
 		tableName: 'bookbrainz.external_service_oauth'
