@@ -38,6 +38,7 @@ export default function editor(bookshelf: Bookshelf) {
 		gender() {
 			return this.belongsTo('Gender', 'gender_id');
 		},
+		hidden: ['metabrainzOauthAccessToken', 'metabrainzOauthRefreshToken'],
 		idAttribute: 'id',
 		incrementEditCount() {
 			this.set('totalRevisions', this.get('totalRevisions') + 1);
