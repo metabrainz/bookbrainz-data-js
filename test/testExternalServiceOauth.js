@@ -80,7 +80,16 @@ describe('ExternalServiceOauth model', () => {
 			.then((externalServiceOauth) => externalServiceOauth.toJSON());
 
 		return expect(externalServiceOauthPromise).to.eventually.have.all.keys([
-			'accessToken', 'editorId', 'id', 'refreshToken', 'scopes', 'service', 'tokenExpires'
+			'editorId', 'id', 'scopes', 'service', 'tokenExpires'
 		]);
+	});
+
+	it('should keep the tokens readable through get', async () => {
+		const model = await new ExternalServiceOauth(externalServiceOauthAttribs)
+			.save(null, {method: 'insert'})
+			.then((saved) => saved.refresh());
+
+		expect(model.get('accessToken')).to.equal('test access token');
+		expect(model.get('refreshToken')).to.equal('test refresh token');
 	});
 });
