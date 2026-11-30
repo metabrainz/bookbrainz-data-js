@@ -54,8 +54,11 @@ jobs:
           # We use npm instead of yarn v1 because it natively handles the OIDC token exchange
         run: npm publish --provenance --access public --no-git-tag-version
       
-      - name: Replace tag and push commit
+      - name: Push release commit and replace tag
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
-          git push origin --delete ${{ github.event.release.tag_name }}
-          git tag -af ${{ github.event.release.tag_name }} -m "Release ${{ github.event.release.tag_name }}"
-          git push origin master --follow-tags
+          git tag -af "$RELEASE_TAG" -m "Release $RELEASE_TAG"
+          # Update master without forcing it, and replace only the release tag.
+          # Atomic push keeps both refs unchanged if either update is rejected.
+          git push --atomic origin HEAD:refs/heads/master "+refs/tags/$RELEASE_TAG:refs/tags/$RELEASE_TAG"
