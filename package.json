@@ -38,7 +38,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/bookbrainz/bookbrainz-data-js.git"
+    "url": "https://github.com/metabrainz/bookbrainz-data-js.git"
   },
   "keywords": [
     "orm"
@@ -63,9 +63,9 @@
   },
   "license": "GPL-2.0+",
   "bugs": {
-    "url": "https://github.com/bookbrainz/bookbrainz-data-js/issues"
+    "url": "https://github.com/metabrainz/bookbrainz-data-js/issues"
   },
-  "homepage": "https://github.com/bookbrainz/bookbrainz-data-js",
+  "homepage": "https://github.com/metabrainz/bookbrainz-data-js",
   "dependencies": {
     "@metabrainz/bookshelf": "^1.4.0",
     "bookshelf-virtuals-plugin": "^1.0.0",
