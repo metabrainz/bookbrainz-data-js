@@ -50,10 +50,9 @@ jobs:
 
       # Builds and publishes the package.
       # Invoked with --no-git-tag-version because the tag is already created by Github Release
-      - name: Build and publish the package
-        run: yarn publish --non-interactive --no-git-tag-version
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Build and publish the package via OIDC
+          # We use npm instead of yarn v1 because it natively handles the OIDC token exchange
+        run: npm publish --provenance --access public --no-git-tag-version
       
       - name: Replace tag and push commit
         run: |
