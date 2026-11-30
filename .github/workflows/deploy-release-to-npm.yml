@@ -17,7 +17,7 @@ jobs:
       - name: Set up node
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
           # Enables caching Yarn dependencies (uses https://github.com/actions/cache under the hood)
           cache: 'yarn'
           registry-url: 'https://registry.npmjs.org'
