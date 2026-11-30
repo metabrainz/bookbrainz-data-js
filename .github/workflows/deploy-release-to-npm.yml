@@ -3,6 +3,10 @@ name: Deploy release to NPM
 on:
   release:
     types: [published]
+    
+permissions:
+  id-token: write  # Required for OIDC
+  contents: write # required for comitting the new version & git tags
 
 jobs:
   publish-to-npm:
