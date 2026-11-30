@@ -3,6 +3,10 @@ name: Deploy release to NPM
 on:
   release:
     types: [published]
+    
+permissions:
+  id-token: write  # Required for OIDC
+  contents: write # required for comitting the new version & git tags
 
 jobs:
   publish-to-npm:
@@ -13,7 +17,7 @@ jobs:
       - name: Set up node
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
           # Enables caching Yarn dependencies (uses https://github.com/actions/cache under the hood)
           cache: 'yarn'
           registry-url: 'https://registry.npmjs.org'
@@ -46,10 +50,9 @@ jobs:
 
       # Builds and publishes the package.
       # Invoked with --no-git-tag-version because the tag is already created by Github Release
-      - name: Build and publish the package
-        run: yarn publish --non-interactive --no-git-tag-version
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Build and publish the package via OIDC
+          # We use npm instead of yarn v1 because it natively handles the OIDC token exchange
+        run: npm publish --provenance --access public --no-git-tag-version
       
       - name: Replace tag and push commit
         run: |
