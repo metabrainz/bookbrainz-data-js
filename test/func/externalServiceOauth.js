@@ -92,6 +92,23 @@ describe('saveOauthToken', () => {
 			'access_token', 'editor_id', 'refresh_token', 'scopes', 'service', 'token_expires'
 		]);
 	});
+
+	it('should save tokens and scopes containing quotes as they are', async () => {
+		await saveOauthToken(
+			editorAttribs.id,
+			'critiquebrainz',
+			'access\'token',
+			'refresh\'token',
+			new Date().getTime(),
+			['review', 'it\'s'],
+			bookbrainzData
+		);
+		const oauthToken = await getOauthToken(editorAttribs.id, 'critiquebrainz', bookbrainzData);
+
+		expect(oauthToken.access_token).to.equal('access\'token');
+		expect(oauthToken.refresh_token).to.equal('refresh\'token');
+		expect(oauthToken.scopes).to.deep.equal(['review', 'it\'s']);
+	});
 });
 
 describe('getOauthToken', () => {
@@ -166,6 +183,20 @@ describe('updateOauthToken', () => {
 		]);
 		expect(oauthToken.access_token).to.equal('new access token');
 		expect(oauthToken.refresh_token).to.equal('new refresh token');
+	});
+
+	it('should update tokens containing quotes as they are', async () => {
+		const oauthToken = await updateOauthToken(
+			editorAttribs.id,
+			'critiquebrainz',
+			'new access\'token',
+			'new refresh\'token',
+			new Date().getTime(),
+			bookbrainzData
+		);
+
+		expect(oauthToken.access_token).to.equal('new access\'token');
+		expect(oauthToken.refresh_token).to.equal('new refresh\'token');
 	});
 });
 
