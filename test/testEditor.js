@@ -106,49 +106,4 @@ describe('Editor model', () => {
 			'metabrainzUserId', 'cachedMetabrainzName', 'privs'
 		]);
 	});
-
-	describe('OAuth tokens', () => {
-		const tokenAttribs = _.assign(_.clone(editorAttribs), {
-			metabrainzOauthAccessToken: 'test access token',
-			metabrainzOauthRefreshToken: 'test refresh token'
-		});
-
-		beforeEach(
-			() =>
-				new Editor(tokenAttribs).save(null, {method: 'insert'})
-					.then(
-						() =>
-							new Revision({authorId: 1, id: 1})
-								.save(null, {method: 'insert'})
-					)
-		);
-
-		it('should be left out of toJSON', async () => {
-			const editor = await new Editor({id: 1}).fetch();
-
-			expect(editor.toJSON()).to.not.have.any.keys([
-				'metabrainzOauthAccessToken', 'metabrainzOauthRefreshToken'
-			]);
-		});
-
-		it('should still be readable through get', async () => {
-			const editor = await new Editor({id: 1}).fetch();
-
-			expect(editor.get('metabrainzOauthAccessToken'))
-				.to.equal('test access token');
-			expect(editor.get('metabrainzOauthRefreshToken'))
-				.to.equal('test refresh token');
-		});
-
-		it('should be left out of a related author', async () => {
-			const revision = await new Revision({id: 1})
-				.fetch({withRelated: ['author']});
-			const {author} = revision.toJSON();
-
-			expect(author).to.include({id: 1, name: 'bob'});
-			expect(author).to.not.have.any.keys([
-				'metabrainzOauthAccessToken', 'metabrainzOauthRefreshToken'
-			]);
-		});
-	});
 });

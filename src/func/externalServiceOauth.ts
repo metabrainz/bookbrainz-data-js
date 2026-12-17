@@ -39,9 +39,9 @@ export async function getOauthToken(
 			  token_expires::text,
               scopes
 		 FROM bookbrainz.external_service_oauth 
-		WHERE editor_id = ${editorId} 
-		  AND service = '${service}'`;
-	const result = await orm.bookshelf.knex.raw(rawSql);
+		WHERE editor_id = ?
+		  AND service = ?`;
+	const result = await orm.bookshelf.knex.raw(rawSql, [editorId, service]);
 	return result.rows[0];
 }
 
@@ -91,12 +91,7 @@ export async function saveOauthToken(
 		`INSERT INTO bookbrainz.external_service_oauth
 			(editor_id, service, access_token, refresh_token, token_expires, scopes)
 		VALUES
-			(${editorId},
-			'${service}',
-			'${accessToken}',
-			'${refreshToken}',
-			to_timestamp(${tokenExpiresTs}),
-			'{${scopes}}')
+			(?, ?, ?, ?, to_timestamp(?), string_to_array(?, ','))
 		ON CONFLICT (editor_id, service)
 		DO UPDATE SET
 			editor_id = EXCLUDED.editor_id,
@@ -113,7 +108,9 @@ export async function saveOauthToken(
             token_expires::text,
             scopes;`;
 
-	const result = await orm.bookshelf.knex.raw(rawSql);
+	const result = await orm.bookshelf.knex.raw(rawSql, [
+		editorId, service, accessToken, refreshToken, tokenExpiresTs, scopes.join(',')
+	]);
 	return result.rows[0];
 }
 
@@ -139,11 +136,11 @@ export async function updateOauthToken(
 ): Promise<ExternalServiceTokenT> {
 	const rawSql =
 		`UPDATE bookbrainz.external_service_oauth
-			SET access_token = '${accessToken}',
-				refresh_token = '${refreshToken}',
-				token_expires = to_timestamp(${tokenExpiresTs})
-		  WHERE editor_id = '${editorId}'
-			AND service = '${service}'
+			SET access_token = ?,
+				refresh_token = ?,
+				token_expires = to_timestamp(?)
+		  WHERE editor_id = ?
+			AND service = ?
 	  RETURNING
                 editor_id,
                 service,
@@ -152,6 +149,8 @@ export async function updateOauthToken(
                 token_expires::text,
                 scopes;`;
 
-	const result = await orm.bookshelf.knex.raw(rawSql);
+	const result = await orm.bookshelf.knex.raw(rawSql, [
+		accessToken, refreshToken, tokenExpiresTs, editorId, service
+	]);
 	return result.rows[0];
 }
