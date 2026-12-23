@@ -127,7 +127,7 @@ export default function init(config: Knex.Config) {
 		plugins: [
 			new CamelCasePlugin(),
 		],
-	});
+	}).withSchema('bookbrainz');
 
 	return {
 		AchievementType: achievementType(bookshelf),
