@@ -136,6 +136,25 @@ export async function recursivelyGetRedirectBBID(orm: ORM, bbid: string, transac
 }
 
 /**
+ * Finds the bbid an entity redirects to, if any.
+ * Do a recursive search in case the redirected bbid also redirects, etc.
+ * @param {object} orm - the BookBrainz ORM, initialized during app setup
+ * @param {string} bbid - The target entity's bbid.
+ * @returns {string} The final bbid to redirect to
+ */
+export async function recursivelyGetRedirectBBIDKysely(orm: ORM, bbid: string): Promise<string> {
+	const redirect = await orm.kysely.selectFrom('entityRedirect')
+		.select('targetBbid')
+		.where('sourceBbid', '=', bbid)
+		.executeTakeFirst();
+
+	if (redirect) {
+		return recursivelyGetRedirectBBIDKysely(orm, redirect.targetBbid);
+	}
+	return bbid;
+}
+
+/**
  * Fetches an entity with related data
  * @param {object} orm - the BookBrainz ORM, initialized during app setup
  * @param {string} entityType - The entity model name.
@@ -148,7 +167,7 @@ export async function getEntity(
 ): Promise<Record<string, unknown>> {
 	// if bbid appears in entity_redirect table, use that bbid instead
 	// Do a recursive search in case the redirected bbid also redirects, etc.
-	const finalBBID = await recursivelyGetRedirectBBID(orm, bbid);
+	const finalBBID = await recursivelyGetRedirectBBIDKysely(orm, bbid);
 	const Model = getEntityModelByType(orm, entityType);
 	const entity = await new Model({bbid: finalBBID})
 		.fetch({
