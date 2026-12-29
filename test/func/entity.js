@@ -17,7 +17,7 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-import {getEntity, recursivelyGetRedirectBBID} from '../../lib/func/entity';
+import {getEntity, recursivelyGetRedirectBBID, recursivelyGetRedirectBBIDKysely} from '../../lib/func/entity';
 import bookbrainzData from '../bookshelf';
 import chai from 'chai';
 import chaiAsPromised from 'chai-as-promised';
@@ -70,11 +70,21 @@ describe('recursivelyGetRedirectBBID', () => {
 	it('should return a single-step redirected bbid', async function () {
 		const redirectedBBID = await recursivelyGetRedirectBBID(bookbrainzData, aBBID);
 		expect(redirectedBBID).to.equal(bBBID);
+		expect(await recursivelyGetRedirectBBIDKysely(bookbrainzData, aBBID)).to.equal(bBBID);
 	});
 
 	it('should return a multiple-step redirected bbid', async function () {
 		const redirectedBBID = await recursivelyGetRedirectBBID(bookbrainzData, cBBID);
 		expect(redirectedBBID).to.equal(eBBID);
+		expect(await recursivelyGetRedirectBBIDKysely(bookbrainzData, cBBID)).to.equal(eBBID);
+	});
+
+	it('should return the original bbid when there is no redirect', async function () {
+		const redirectedBBID = await recursivelyGetRedirectBBID(bookbrainzData, bBBID);
+		expect(redirectedBBID).to.equal(bBBID);
+
+		const redirectedBBIDKysely = await recursivelyGetRedirectBBIDKysely(bookbrainzData, bBBID);
+		expect(redirectedBBIDKysely).to.equal(bBBID);
 	});
 });
 
